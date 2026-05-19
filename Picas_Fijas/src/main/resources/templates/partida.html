@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Jugando - Picas y Fijas</title>
+    <style>
+        body { font-family: Arial; background: #eef; padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 20px; border-radius: 5px; }
+        .info { background: #f0f0f0; padding: 10px; margin-bottom: 20px; display: flex; gap: 20px; flex-wrap: wrap; }
+        .avatar { font-size: 1.8rem; }
+        .intento { margin: 20px 0; }
+        input, button { padding: 8px; font-size: 1rem; }
+        input { width: 150px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: center; }
+        th { background: #ddd; }
+        .error { color: red; margin: 10px 0; }
+        .ganaste { background: #cfc; padding: 10px; text-align: center; font-weight: bold; margin: 10px 0; }
+        .ranking { margin-top: 30px; border-top: 1px solid #ccc; padding-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="info">
+        <span class="avatar" th:text="${usuario.avatar}">🐱</span>
+        <span><strong>Usuario:</strong> <span th:text="${usuario.nombre}"></span></span>
+        <span><strong>Intentos:</strong> <span id="intentos" th:text="${partida.intentos}">0</span></span>
+        <span><strong>Tiempo:</strong> <span id="timer">00:00</span></span>
+    </div>
+
+    <!-- Mensaje de victoria -->
+    <div th:if="${gano}" class="ganaste">
+        🎉 ¡Ganaste! Adivinaste el número en <span th:text="${intentosFinal}"></span> intentos.
+    </div>
+
+    <!-- Formulario de intento (solo si no terminada) -->
+    <div th:if="${!partida.terminada}" class="intento">
+        <form id="formIntento" method="post" th:action="'/juego/partida/' + ${partida.id} + '/intentar'">
+            <label>Ingresa 4 dígitos diferentes:</label>
+            <input type="text" name="numero" id="numero" maxlength="4" pattern="\d{4}" placeholder="ej: 1234" required autocomplete="off">
+            <button type="submit">Adivinar</button>
+        </form>
+        <div id="errorMsg" class="error"></div>
+    </div>
+
+    <!-- Tabla de intentos: solo los últimos 4 -->
+    <h3>Últimos intentos</h3>
+    <table>
+        <thead>
+        <tr><th>#</th><th>Número</th><th>Fijas</th><th>Picas</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="intento, iterStat : ${partida.listaIntentos}"
+            th:if="${iterStat.index >= partida.listaIntentos.size() - 4}">
+            <td th:text="${intento.orden}">1</td>
+            <td th:text="${intento.numero}">1234</td>
+            <td th:text="${intento.fijas}">0</td>
+            <td th:text="${intento.picas}">0</td>
+        </tr>
+        <tr th:if="${partida.listaIntentos.isEmpty()}">
+            <td colspan="4">Aún no hay intentos</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Ranking global -->
+    <div class="ranking" th:if="${ranking != null}">
+        <h3>🏆 Ranking (menos intentos)</h3>
+        <ul>
+            <li th:each="r : ${ranking}" th:text="|${r.nombre} ${r.avatar} → ${r.intentos} intentos|"></li>
+        </ul>
+    </div>
+
+    <a href="/juego">← Volver al menú</a>
+</div>
+
+<script>
+    // Temporizador usando fechaInicio de la partida
+    let inicio = new Date("[[${partida.fechaInicio}]]");
+    let terminada = [[${partida.terminada}]];
+    function actualizarTimer() {
+        if (terminada) return;
+        let ahora = new Date();
+        let diff = Math.floor((ahora - inicio) / 1000);
+        let min = Math.floor(diff / 60);
+        let seg = diff % 60;
+        document.getElementById('timer').innerText = (min<10?'0':'') + min + ':' + (seg<10?'0':'') + seg;
+    }
+    if (!terminada) setInterval(actualizarTimer, 1000);
+    actualizarTimer();
+
+    // Validación EN CLIENTE (evita enviar números inválidos)
+    let form = document.getElementById('formIntento');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            let numInput = document.getElementById('numero');
+            let num = numInput.value.trim();
+            let errorDiv = document.getElementById('errorMsg');
+
+            // Limpiar error previo
+            errorDiv.innerHTML = '';
+
+            // Validar exactamente 4 dígitos
+            if (!/^\d{4}$/.test(num)) {
+                e.preventDefault();
+                errorDiv.innerHTML = '❌ Debes ingresar exactamente 4 dígitos (0-9).';
+                numInput.focus();
+                return;
+            }
+
+            // Validar que todos los dígitos sean diferentes
+            let digitos = num.split('');
+            if (new Set(digitos).size !== 4) {
+                e.preventDefault();
+                errorDiv.innerHTML = '❌ Los 4 dígitos deben ser diferentes. Ejemplo: 1234, 5678, 9012.';
+                numInput.focus();
+                return;
+            }
+
+            // Si pasa las validaciones, se envía normalmente
+        });
+    }
+</script>
+</body>
+</html>

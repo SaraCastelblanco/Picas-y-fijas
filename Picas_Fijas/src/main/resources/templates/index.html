@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Picas y Fijas - Inicio</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #eef; margin: 0; padding: 20px; }
+        .container { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 5px; box-shadow: 0 0 5px gray; }
+        h1 { text-align: center; }
+        input, button { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+        .error { color: red; }
+        .exito { color: green; }
+        hr { margin: 15px 0; }
+        .avatar-opciones { display: flex; gap: 8px; flex-wrap: wrap; margin: 5px 0; }
+        .avatar-opciones label { font-size: 1.8rem; cursor: pointer; border: 1px solid #ccc; padding: 5px; display: inline-block; }
+        input[type="radio"]:checked + label { border: 2px solid blue; background: #ccf; }
+        .feedback { font-size: 0.8rem; margin-top: 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎯 Picas y Fijas</h1>
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+    <div th:if="${exito}" class="exito" th:text="${exito}"></div>
+
+    <!-- Registro -->
+    <form action="/registrar" method="post">
+        <label>Nombre de usuario (mínimo 3 caracteres):</label>
+        <input type="text" name="nombre" id="nombreReg" required minlength="3" maxlength="50">
+        <div id="nombreFeedback" class="feedback"></div>
+
+        <label>Avatar (elige uno):</label>
+        <div class="avatar-opciones">
+            <th:block th:each="av, stat : ${avatares}">
+                <input type="radio" name="avatar" th:id="'av'+${stat.index}" th:value="${av}" th:checked="${stat.first}" style="display:none;">
+                <label th:for="'av'+${stat.index}" th:text="${av}"></label>
+            </th:block>
+        </div>
+
+        <button type="submit" id="btnRegistrar">Crear cuenta y jugar</button>
+    </form>
+
+    <hr>
+
+    <!-- Login -->
+    <form action="/login" method="post">
+        <label>Usuario existente:</label>
+        <input type="text" name="nombre" placeholder="Tu nombre" required>
+        <button type="submit">Entrar</button>
+    </form>
+</div>
+
+<script>
+    const nombreInput = document.getElementById('nombreReg');
+    const feedback = document.getElementById('nombreFeedback');
+    const btnReg = document.getElementById('btnRegistrar');
+    let timeout;
+
+    nombreInput.addEventListener('input', () => {
+        clearTimeout(timeout);
+        const val = nombreInput.value.trim();
+        if (val.length < 3) {
+            feedback.innerHTML = '❌ Mínimo 3 caracteres';
+            feedback.style.color = 'red';
+            btnReg.disabled = true;
+            return;
+        }
+        timeout = setTimeout(() => {
+            fetch('/check-nombre?nombre=' + encodeURIComponent(val))
+                .then(res => res.json())
+                .then(existe => {
+                    if (existe) {
+                        feedback.innerHTML = '❌ Nombre ya en uso';
+                        feedback.style.color = 'red';
+                        btnReg.disabled = true;
+                    } else {
+                        feedback.innerHTML = '✅ Nombre disponible';
+                        feedback.style.color = 'green';
+                        btnReg.disabled = false;
+                    }
+                })
+                .catch(() => {
+                    feedback.innerHTML = '⚠️ Error verificando';
+                    btnReg.disabled = false;
+                });
+        }, 300);
+    });
+</script>
+</body>
+</html>

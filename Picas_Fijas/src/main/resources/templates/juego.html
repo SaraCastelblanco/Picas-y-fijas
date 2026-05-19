@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Menú - Picas y Fijas</title>
+    <style>
+        body { font-family: Arial; background: #eef; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 5px; }
+        .avatar { font-size: 2rem; }
+        .btn { display: inline-block; background: #007bff; color: white; padding: 10px 20px; text-decoration: none; margin: 10px 5px; border-radius: 4px; border: none; cursor: pointer; }
+        .btn.sec { background: gray; }
+        .ranking { margin-top: 30px; border-top: 1px solid #ccc; padding-top: 10px; }
+        ul { padding-left: 20px; }
+        form { display: inline; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div>
+        <span class="avatar" th:text="${usuario.avatar}">🐱</span>
+        <h2 th:text="'Hola, ' + ${usuario.nombre}"></h2>
+    </div>
+
+    <!-- FORMULARIO POST para nueva partida (evita error 405) -->
+    <form action="/juego/nueva" method="post">
+        <button type="submit" class="btn">🚀 Nueva partida</button>
+    </form>
+
+    <a href="/logout" class="btn sec">Salir</a>
+
+    <div class="ranking">
+        <h3>🏆 Ranking (menos intentos)</h3>
+        <ul>
+            <li th:each="r : ${ranking}" th:text="|${r.nombre} ${r.avatar} → ${r.intentos} intentos|"></li>
+            <li th:if="${ranking == null or ranking.empty}">Sin partidas aún</li>
+        </ul>
+    </div>
+
+    <h3>Tus últimas partidas</h3>
+    <ul>
+        <li th:each="p : ${historial}">
+            <span th:text="|${p.fechaInicio} → ${p.terminada ? 'Terminada' : 'En curso'} (${p.intentos} intentos)|"></span>
+            <a th:href="'/juego/partida/' + ${p.id}">Ver</a>
+        </li>
+        <li th:if="${historial.empty}">No hay partidas</li>
+    </ul>
+</div>
+</body>
+</html>

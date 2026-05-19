@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Picas y Fijas – Historial</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 24px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto 32px;
+        }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .avatar { font-size: 2rem; }
+        .user-name { font-weight: 700; }
+        .nav-links a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-left: 16px;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #ffd200; }
+        .main { max-width: 800px; margin: 0 auto; }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 24px;
+        }
+        .table-wrap {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: rgba(255,255,255,0.08); }
+        thead th {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.5);
+            font-weight: 700;
+        }
+        tbody tr { border-top: 1px solid rgba(255,255,255,0.06); }
+        tbody td { padding: 14px 20px; }
+        .status-ganada { color: #6bffb8; font-weight: 700; }
+        .status-encurso { color: #ffd200; font-weight: 700; }
+        .status-terminada { color: rgba(255,255,255,0.35); }
+        .link-btn {
+            color: #ffd200;
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 5px 12px;
+            border: 1px solid rgba(255,210,0,0.3);
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .link-btn:hover { background: rgba(255,210,0,0.1); }
+        .empty { text-align: center; padding: 60px; color: rgba(255,255,255,0.3); }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="user-info">
+        <span class="avatar" th:text="${usuario.avatar}">🎯</span>
+        <span class="user-name" th:text="${usuario.nombre}">Jugador</span>
+    </div>
+    <div class="nav-links">
+        <a href="/juego">◀ Menú</a>
+        <a href="/logout">Salir</a>
+    </div>
+</div>
+
+<div class="main">
+    <h1>📋 Historial de Partidas</h1>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Intentos</th>
+                <th>Estado</th>
+                <th>Número</th>
+                <th>Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${historial.empty}">
+                <td colspan="5" class="empty">No tienes partidas registradas aún.</td>
+            </tr>
+            <tr th:each="p : ${historial}">
+                <td th:text="${#temporals.format(p.fechaInicio, 'dd/MM/yyyy HH:mm')}">01/01/2024</td>
+                <td th:text="${p.intentos}">0</td>
+                <td>
+                    <span th:if="${!p.terminada}" class="status-encurso">▶ En curso</span>
+                    <span th:if="${p.terminada}" class="status-terminada">Terminada</span>
+                </td>
+                <td th:if="${p.terminada}" th:text="${p.numeroSecreto}">????</td>
+                <td th:if="${!p.terminada}">????</td>
+                <td>
+                    <a th:href="'/juego/partida/' + ${p.id}" class="link-btn">
+                        <span th:if="${!p.terminada}">Continuar</span>
+                        <span th:if="${p.terminada}">Ver</span>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
